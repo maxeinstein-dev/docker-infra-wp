@@ -1,0 +1,26 @@
+# Ficheiros de variáveis de ambiente sensíveis
+.env
+**/.env
+
+# Dumps de bases de dados locais
+*.sql
+**/*.sql
+
+# Ficheiros de configuração local do Docker (para não criar conflitos)
+docker-compose.yml
+**/docker-compose.yml
+!docker-infra/docker-compose.yml
+
+# Dados brutos do banco de dados central (NUNCA SUBIR)
+docker-infra/mysql-data/
+mysql-data/
+
+# Certificados SSL (Chaves privadas são sensíveis, NUNCA SUBIR)
+docker-infra/certificados/*
+
+# Ignorar todos os ficheiros e repositórios dentro da pasta de clientes
+repositorios-wp/*
+
+# Manter apenas a estrutura da pasta vazia no Git
+!repositorios-wp/.gitkeep
+!docker-infra/certificados/.gitkeep
