@@ -1,0 +1,44 @@
+version: "3.8"
+
+# Dizemos ao arquivo para usar a rede que você acabou de criar no terminal
+networks:
+  rede_global_wp:
+    external: true
+
+services:
+  # --- O GUARDA DE TRÂNSITO (Agora com HTTPS) ---
+  proxy:
+    image: nginxproxy/nginx-proxy:latest
+    container_name: nginx_proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+      # Pasta onde você vai jogar os certificados SSL gerados
+      - ./certificados:/etc/nginx/certs
+    networks:
+      - rede_global_wp
+    restart: always
+
+  # --- O BANCO DE DADOS GLOBAL ---
+  db_geral:
+    image: mariadb:10.6
+    container_name: mysql_servidor_unico
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - ./mysql-data:/var/lib/mysql
+    networks:
+      - rede_global_wp
+    restart: always
+
+  # --- O GERENCIADOR VISUAL DE BANCO (Opcional, estilo Local WP) ---
+  adminer:
+    image: adminer
+    container_name: adminer_ui
+    ports:
+      - "8080:8080"
+    networks:
+      - rede_global_wp
+    restart: always
